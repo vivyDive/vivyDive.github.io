@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>人格防御塔 - 心理测评</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-color: #94a3b8;
+            --secondary-color: #a7c4bc;
+            --accent-color: #d4c8ba;
+            --text-color: #334155;
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --border-radius: 16px;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-family: "SimSun", "PingFang SC", serif;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: rgba(148, 163, 184, 0.1);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: rgba(167, 196, 188, 0.3);
+            border-color: var(--secondary-color);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #7c8ba0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(148, 163, 184, 0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(148, 163, 184, 0.2);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        #result-page {
+            display: none;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-type {
+            font-family: "SimSun", "PingFang SC", serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .result-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            white-space: pre-line;
+        }
+
+        .radar-chart-container {
+            margin: 40px 0;
+            text-align: center;
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        #radar-chart {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+
+        .share-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .btn-share {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        .btn-share:hover {
+            background-color: #8fb4a9;
+        }
+
+        .dimension-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .dimension-item {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .dimension-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .dimension-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .start-card {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .start-card h2 {
+            font-family: "SimSun", "PingFang SC", serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .start-card p {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .btn-start {
+            font-size: 1.2rem;
+            padding: 15px 40px;
+        }
+
+        .secondary-dimension {
+            background: rgba(167, 196, 188, 0.2);
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 1rem;
+        }
+
+        .dimension-advice {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .disclaimer {
+            background: rgba(148, 163, 184, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .invitation {
+            background: rgba(167, 196, 188, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .future-reminder {
+            background: rgba(212, 200, 186, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .warm-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            z-index: 1000;
+            animation: fadeIn 0.5s ease-in-out;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .privacy-notice {
+            font-size: 0.85rem;
+            color: #64748b;
+            text-align: center;
+            margin: 10px 0 20px;
+            line-height: 1.4;
+        }
+
+        .privacy-notice a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(148, 163, 184, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; max-width: 100%; }
+            h1 { font-size: 2rem; }
+            .card { padding: 20px; margin-bottom: 20px; }
+            .question-text { font-size: 1.1rem; }
+            .radar-chart-container { height: 280px !important; margin: 20px 0 !important; }
+            .option { padding: 18px 15px !important; font-size: 1rem !important; }
+            .warm-message { bottom: 80px !important; width: 90% !important; padding: 15px !important; }
+            .dimension-scores { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .nav-buttons { flex-direction: row; gap: 10px; }
+            .btn { padding: 12px 15px; flex: 1; text-align: center; }
+            .start-card { padding: 40px 20px; }
+            .btn-start { width: 100%; padding: 15px 20px; }
+            .btn-share { width: 100%; margin-bottom: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .start-card { padding: 30px 15px; }
+            .dimension-scores { grid-template-columns: 1fr; }
+            .question-text { font-size: 1rem; }
+            .radar-chart-container { height: 250px !important; }
+        }
+
+        #poster-container {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            background-color: #f8fafc !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            padding: 10px !important;
+            z-index: 99999 !important;
+            overflow: hidden !important;
+        }
+
+        #poster-container > div {
+            width: 95% !important;
+            max-width: 500px !important;
+            padding: 20px 10px !important;
+            background: white !important;
+            border-radius: 16px !important;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1) !important;
+            text-align: center !important;
+        }
+
+        .ios-save-tip {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            background-color: rgba(0,0,0,0.8) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            z-index: 999999 !important;
+        }
+
+        .ios-save-tip img {
+            max-width: 90% !important;
+            border-radius: 10px !important;
+        }
+
+        .ios-save-tip p {
+            color: white !important;
+            font-size: 1rem !important;
+            margin-top: 20px !important;
+            text-align: center !important;
+            padding: 0 20px !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        // ====================== 密码验证核心代码 ======================
+        // 生成指定日期的密码（公式：年份后两位×月×日 → 补0到5位 → 前缀加dt）
+        function getPwdByDate(date) {
+            const yearLast2 = date.getFullYear().toString().slice(2); // 2026→26
+            const month = date.getMonth() + 1; // 月份从1开始
+            const day = date.getDate();
+            const calc = parseInt(yearLast2) * month * day;
+            const numStr = calc.toString().padStart(5, '0'); // 补0到5位
+            return 'dt' + numStr; // 前缀加dt
+        }
+
+        // 验证密码：允许「今天」和「昨天」的密码（48小时有效期）
+        function checkPwd(input) {
+            const now = new Date();
+            const todayPwd = getPwdByDate(now);
+            
+            const yesterday = new Date(now);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayPwd = getPwdByDate(yesterday);
+            
+            // 只要是今天或昨天的密码，都能通过
+            return input === todayPwd || input === yesterdayPwd;
+        }
+
+        // 密码验证流程（3次机会）
+        function verifyPassword() {
+            for (let i = 0; i < 3; i++) {
+                const pwd = prompt(`请输入付费获取的测评密码（48小时内有效），还剩${3-i}次机会：`);
+                if (pwd === null) {
+                    alert("已取消，无法进入测评");
+                    location.replace("about:blank");
+                    return false;
+                }
+                if (checkPwd(pwd)) {
+                    alert("密码正确，欢迎使用！");
+                    return true;
+                }
+                alert("密码错误");
+            }
+            alert("错误次数过多，无法进入测评");
+            location.replace("about:blank");
+            return false;
+        }
+
+        // 页面加载时先验证密码
+        window.onload = function() {
+            if (verifyPassword()) {
+                // 密码正确，显示开始页面
+                document.getElementById('start-page').style.display = 'block';
+                document.getElementById('test-page').style.display = 'none';
+                document.getElementById('result-page').style.display = 'none';
+            }
+        };
+
+        // ====================== 测评核心逻辑（保持不变）======================
+        const questions = [
+            {id:1,dimension:1,text:"当你与他人发生冲突时，你通常会：",options:["A. 避免冲突，选择沉默","B. 尝试解释自己的观点，但避免争论","C. 直接表达自己的感受和想法","D. 主动解决问题，寻求共识"]},
+            {id:10,dimension:1,text:"当你感到被误解时，你会：",options:["A. 选择不解释，让时间证明一切","B. 找机会委婉地解释","C. 直接说明自己的想法","D. 主动沟通，直到对方理解"]},
+            {id:19,dimension:1,text:"面对他人的批评，你会：",options:["A. 感到受伤，选择回避","B. 接受但不反驳","C. 解释自己的立场","D. 认真反思并改进"]},
+            {id:2,dimension:2,text:"当你感到开心时，你会：",options:["A. 保持低调，不表现出来","B. 与亲近的人分享","C. 自然地表达喜悦","D. 积极与他人分享快乐"]},
+            {id:11,dimension:2,text:"当你感到难过时，你会：",options:["A. 独自承受，不向他人倾诉","B. 向少数亲密的人倾诉","C. 自然地表达悲伤","D. 寻求他人的支持和安慰"]},
+            {id:20,dimension:2,text:"当你感到愤怒时，你会：",options:["A. 压抑情绪，不表现出来","B. 找个合适的时机表达","C. 直接表达自己的愤怒","D. 理性地沟通解决问题"]},
+            {id:3,dimension:3,text:"你对陌生人的信任程度：",options:["A. 非常谨慎，不易信任","B. 保持警惕，逐渐建立信任","C. 愿意相信，除非被证明不值得","D. 容易信任他人"]},
+            {id:12,dimension:3,text:"当朋友向你求助时，你会：",options:["A. 犹豫是否帮助","B. 考虑自己的能力后决定","C. 愿意提供帮助","D. 主动提供帮助"]},
+            {id:21,dimension:3,text:"你是否相信大多数人是善良的：",options:["A. 不相信","B. 持怀疑态度","C. 基本相信","D. 非常相信"]},
+            {id:4,dimension:4,text:"当他人侵犯你的个人空间时，你会：",options:["A. 默默忍受，不表达不满","B. 感到不舒服，但不会说出来","C. 委婉地表达自己的感受","D. 明确地设定边界"]},
+            {id:13,dimension:4,text:"当他人要求你做你不愿意做的事情时，你会：",options:["A. 勉强答应，即使不愿意","B. 犹豫后答应","C. 视情况决定","D. 直接拒绝"]},
+            {id:22,dimension:4,text:"你是否清晰地知道自己的底线：",options:["A. 不清楚","B. 大概知道","C. 比较清楚","D. 非常清楚"]},
+            {id:5,dimension:5,text:"当你完成一项任务时，你会：",options:["A. 认为是应该的，不值得特别开心","B. 感到满意，但不会特别庆祝","C. 为自己感到骄傲","D. 积极肯定自己的能力"]},
+            {id:14,dimension:5,text:"当你遇到挫折时，你会：",options:["A. 怀疑自己的能力","B. 感到沮丧，但会尝试振作","C. 分析原因，寻找解决方法","D. 视挫折为成长的机会"]},
+            {id:23,dimension:5,text:"你如何看待自己的价值：",options:["A. 觉得自己没有特别的价值","B. 认为自己有一定价值","C. 相信自己的价值","D. 非常认可自己的价值"]},
+            {id:6,dimension:6,text:"你与他人的关系距离：",options:["A. 倾向于保持距离","B. 只有少数亲密关系","C. 有多个不同层次的关系","D. 容易与他人建立亲密关系"]},
+            {id:15,dimension:6,text:"当他人过于靠近你时，你会：",options:["A. 感到不适，想要逃离","B. 稍微保持距离","C. 视情况而定","D. 享受亲密的关系"]},
+            {id:24,dimension:6,text:"你对社交活动的态度：",options:["A. 尽量避免","B. 偶尔参加","C. 适度参与","D. 积极参与"]},
+            {id:7,dimension:7,text:"当生活发生变化时，你会：",options:["A. 感到焦虑，难以适应","B. 需要时间来适应","C. 尝试接受并适应","D. 积极面对变化"]},
+            {id:16,dimension:7,text:"你对新事物的态度：",options:["A. 抗拒尝试新事物","B. 谨慎尝试","C. 愿意尝试","D. 积极探索新事物"]},
+            {id:25,dimension:7,text:"当计划被打乱时，你会：",options:["A. 感到不知所措","B. 感到沮丧，但会调整","C. 灵活调整计划","D. 视变化为机会"]},
+            {id:8,dimension:8,text:"当他人需要帮助时，你会：",options:["A. 尽量避免帮助他人","B. 只有在自己方便时才帮助","C. 愿意帮助他人","D. 主动寻找机会帮助他人"]},
+            {id:17,dimension:8,text:"你帮助他人的动机是：",options:["A. 避免拒绝的尴尬","B. 维持关系","C. 出于关心","D. 获得内心的满足"]},
+            {id:26,dimension:8,text:"当你需要帮助时，你会：",options:["A. 尽量不麻烦他人","B. 只向亲密的人求助","C. 视情况向他人求助","D. 主动寻求帮助"]},
+            {id:9,dimension:9,text:"当你面对挑战时，你的内在对话是：",options:["A. 消极的，自我怀疑","B. 中性的，客观分析","C. 积极的，鼓励自己","D. 充满信心，相信自己能应对"]},
+            {id:18,dimension:9,text:"当你犯错时，你会：",options:["A. 严厉批评自己","B. 感到内疚，但会尝试改进","C. 接受错误，从中学习","D. 视错误为成长的机会"]},
+            {id:27,dimension:9,text:"你如何看待自己的未来：",options:["A. 感到担忧和不确定","B. 保持谨慎乐观","C. 充满希望","D. 非常乐观，相信会更好"]}
+        ];
+
+        const resultTypes = [
+            {type:"T1",name:"灯塔型",title:"灯塔型 · 照亮远方的人",icon:"🌟",description:"你的心里有一座灯塔，它矗立在海岸，为来往的船只指引方向。你理性、清晰、可靠，习惯在混乱中给出方向，在迷茫中提供答案。身边的人遇到问题时，总会第一个想到你——因为你总是那么清醒，那么稳定。\n\n但灯塔的光，一直在向外照亮，很少照回自己。你习惯了为他人指明方向，却很少问自己：\"我现在想去哪里？\"你善于解决问题，却可能忽略了自己也需要被照顾。偶尔夜深人静时，你会感到一种淡淡的孤独——不是没人陪伴，而是没人看见灯塔本身也需要被照亮。\n\n对你而言，成长不是变得更亮，而是学会偶尔熄灭灯光，在黑暗中感受自己的存在。你有权利只是静静发光，不必永远指引。当有人问你\"你需要什么\"时，允许自己说出真实的答案——哪怕只是\"我需要休息\"。\n\n给你的暖心建议：\n- 每天留出15分钟，只关注自己的感受，不解决问题，不帮助别人\n- 练习说\"我也不知道\"或\"我需要想想\"——不必时刻都是答案的提供者\n- 找一个你信任的人，让TA偶尔成为你的灯塔"},
+            {type:"T2",name:"城堡型",title:"城堡型 · 守护边界的人",icon:"🏰",description:"你的心里有一座城堡，它有坚固的城墙，有需要时才放下的吊桥。你不轻易让人进入内心，因为你知道，一旦城门打开，就意味着信任和交付。城堡不是冷漠，而是你保护自己的方式——那些城墙，是你用过往的经历一砖一瓦筑成的。\n\n能走进城堡的人，都是你精挑细选的贵客。你对他们的忠诚和付出，远比表面看起来的深厚。只是在外面的人看来，你有些疏离、有些难以接近。有时你也会想：是不是城墙太高了？是不是有些人想进来却被吓退了？\n\n城堡最动人的地方，不是它的坚固，而是它愿意在某个清晨放下吊桥，迎接阳光。你可以试着在安全的关系中，稍微打开一扇窗，让风吹进来。你会发现，真正的安全不是来自铜墙铁壁，而是来自知道什么时候可以放下防备。\n\n给你的暖心建议：\n- 对已经信任的人，试着分享一件小事（不一定是秘密，可以是今天的心情）\n- 练习说\"我需要你\"——让城墙内的自己也被看见\n- 允许自己偶尔不设防，在安全的空间里做柔软的自己"},
+            {type:"T3",name:"花园型",title:"花园型 · 滋养万物的人",icon:"🌸",description:"你的心里有一座花园，繁花似锦，生机盎然。你天生懂得如何滋养他人——你会注意到谁今天不开心，你会记得朋友的小习惯，你会不自觉地照顾身边的人。和你在一起，人们会觉得被看见、被关心、被温柔以待。\n\n但花园总在浇水，偶尔也会累。你把阳光和雨露给了别人，自己的角落却渐渐荒芜。你习惯了付出，却不太习惯接受；你擅长照顾别人，却不知道如何让自己也被照顾。有时你会感到一种疲惫——不是不想付出，而是忘了自己也需要被滋养。\n\n花园最美的时刻，不仅是百花盛开，还有园丁坐在树下休息的画面。你值得被照顾，就像你照顾别人一样。允许自己接受善意，允许自己说\"我今天没力气\"，允许自己成为被浇灌的那朵花。\n\n给你的暖心建议：\n- 每天做一件只为自己做的事，不分享、不付出、只为自己\n- 练习接收别人的好意，不说\"不用了\"，而是说\"谢谢\"\n- 问问自己：如果我是自己的朋友，我现在需要什么？"},
+            {type:"T4",name:"桥梁型",title:"桥梁型 · 连接两岸的人",icon:"🌉",description:"你的心里有一座桥梁，它连接着不同的两岸。你天生善于沟通、协调、调解——你看得见不同人的需求，听得懂没说出口的话，你总能让关系变得顺畅。有你存在的地方，冲突会缓和，隔阂会被打通。\n\n但桥梁承载着来往的人，却很少为自己停留。你习惯了满足他人，却可能忽略了自己的声音。你害怕冲突，因为你觉得冲突会让桥梁断裂；你习惯让步，因为你希望关系一直顺畅。有时你会问自己：如果我不再连接，我是谁？\n\n桥梁不需要永远承载所有人的重量。它也可以有自己的栏杆，有自己的弧度，有自己的风景。允许自己说\"不\"，让桥上也有自己的空间。真正的连接，不是失去自己，而是在连接中依然完整。\n\n给你的暖心建议：\n- 练习在小事上表达真实的想法，即使可能引起不同意见\n- 每天问自己一次：\"我现在想要什么？\"而不是\"别人需要什么\"\n- 相信关系可以承受分歧，就像桥梁可以承受重量"},
+            {type:"T5",name:"高塔型",title:"高塔型 · 俯瞰远方的人",icon:"🗼",description:"你的心里有一座高塔，它让你看得远、看得深、看得透。你敏锐、洞察、容易看透事物的本质。别人还在迷雾中摸索时，你已经看见了全貌。你习惯思考，习惯追问，习惯不满足于表面的答案。\n\n但高塔让你看得远，也让你有时觉得孤独。当你看见别人看不见的真相时，你会怀疑：为什么他们都看不到？当你深刻理解某些事情时，你会困惑：为什么没人懂我在说什么？你需要的不是降低视野，而是找到愿意一起仰望的人。\n\n高塔最美的时刻，不是独自俯瞰大地，而是有人顺着楼梯走上来，和你一起看远方。你可以试着把深刻的想法讲给愿意听的人，即使他们不能完全理解。你也可以偶尔走下高塔，在平地上感受烟火气——那里也有智慧。\n\n给你的暖心建议：\n- 找一个你信任的人，分享一个你\"看透\"的观察，不要求TA理解\n- 允许自己关注一些\"肤浅\"但快乐的小事\n- 相信深刻和简单可以共存，就像高塔和地基"},
+            {type:"T6",name:"图书馆型",title:"图书馆型 · 珍藏智慧的人",icon:"📚",description:"你的心里有一座图书馆，安静、丰富、深邃。你内敛、喜欢思考，习惯用知识和观察理解世界。你不急着表达，不急于靠近，你喜欢先观察、先理解、先在自己的内心整理清楚。你是一座等待被探索的图书馆。\n\n但图书馆的门不会自动打开。你有时会想：有人会来吗？有人会懂吗？你习惯了被动等待，习惯了先观察再决定，但也因此错过了某些可能的连接。你渴望被了解，又害怕被误解；你希望有人走进来，又担心他们弄乱书架。\n\n图书馆最珍贵的不是藏书，而是有人安静地走进来，和你一起阅读。你可以试着在感觉安全时，主动打开一扇窗，让光线透进来。你也可以走出去，带着书中的智慧，去遇见现实世界的故事。\n\n给你的暖心建议：\n- 每周主动和一个让你感到安全的人分享一点内心世界\n- 练习在合适的场合先开口，而不是永远等待对方\n- 相信你的丰富值得被看见，哪怕只是被少数人看见"},
+            {type:"T7",name:"星空型",title:"星空型 · 仰望远方的人",icon:"✨",description:"你的心里有一片星空，广阔、自由、充满可能性。你向往远方，不满足于眼前的苟且。你总是能看见别人看不见的风景，总是相信还有更好的可能。和你在一起，人们会被点燃对生活的热情，会被邀请去梦想。\n\n但星空广阔而自由，偶尔也会找不到落脚的地方。你向往远方，却可能忽略了脚下的路；你相信可能，却可能在现实中感到失落。有时你会问自己：我是不是活得太飘了？我是不是该落地了？\n\n星空最美的时刻，不是它有多遥远，而是它倒映在某个湖面上，与大地相连。你不需要放弃理想，只需要找到通往星空的梯子。你可以一边仰望，一边行走；一边相信可能，一边珍惜眼前。\n\n给你的暖心建议：\n- 每天记录一件\"当下的美好\"——让星空和地面相连\n- 把一个大梦想分解成今天能做的小事\n- 找到同样仰望星空的人，一起走路"}
+        ];
+
+        const dimensionNames = ["冲突应对","情绪表达","信任倾向","边界意识","自我价值","关系距离","变化适应","帮助模式","内在对话"];
+        const dimensionAdvice = [
+            "学会在冲突中表达自己的需求，同时倾听他人的观点",
+            "尝试更自然地表达情绪，无论是快乐还是悲伤",
+            "在信任他人的同时，保持适当的警惕",
+            "清晰地设定边界，同时保持开放的心态",
+            "多肯定自己的价值，不要过度自我批判",
+            "在保持独立的同时，尝试建立更深的连接",
+            "拥抱变化，将其视为成长的机会",
+            "在帮助他人的同时，也照顾好自己的需求",
+            "培养积极的内在对话，给自己更多鼓励"
+        ];
+        const warmMessages = [
+            "没有一种防御是错的，它只是曾经保护过你",
+            "看见自己的模式，已经是改变的开始",
+            "你不必拆掉这座塔，但可以为它开一扇窗",
+            "每一种塔型，都有它独特的风景",
+            "你比你想象的，更丰富",
+            "这座塔是你的一部分，但不是全部的你",
+            "在成为更好的自己之前，先成为更真实的自己"
+        ];
+        const invitationMessages = [
+            "你的朋友会是哪座塔？测完分享给TA",
+            "7座塔，你只看见了自己的，好奇别人的吗？",
+            "也许你最亲近的人，和你是完全不同的塔型"
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(27).fill(0);
+        let scoreByDimension = new Array(9).fill(0);
+        let currentResultType = null;
+
+        function startTest() {
+            document.getElementById('start-page').style.display = 'none';
+            document.getElementById('test-page').style.display = 'block';
+            renderQuestions();
+            updateProgress();
+            showRandomMessage();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('question-container');
+            container.innerHTML = '';
+            questions.forEach((q, i) => {
+                container.innerHTML += `
+                    <div class="question-card ${i===0?'active':''}" id="question-${i}">
+                        <div class="question-number">问题 ${q.id} / 27</div>
+                        <div class="question-text">${q.text}</div>
+                        <div class="options">
+                            ${q.options.map((opt, j) => `
+                                <div class="option ${answers[i]===j+1?'selected':''}" onclick="selectOption(${i},${j+1})">${opt}</div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function selectOption(q, v) {
+            answers[q] = v;
+            document.querySelectorAll(`#question-${q} .option`).forEach((opt, i) => {
+                if (i+1 === v) opt.classList.add('selected');
+                else opt.classList.remove('selected');
+            });
+            if (currentQuestion === 26) document.getElementById('next-btn').textContent = '提交';
+        }
+
+        function updateProgress() {
+            document.getElementById('progress-fill').style.width = ((currentQuestion+1)/27*100)+'%';
+        }
+
+        function calculateScores() {
+            scoreByDimension.fill(0);
+            questions.forEach((q, i) => {
+                scoreByDimension[q.dimension-1] += answers[i];
+            });
+        }
+
+        function showRandomMessage() {
+            const old = document.querySelector('.warm-message');
+            if (old) old.remove();
+            const msg = document.createElement('div');
+            msg.className = 'warm-message';
+            msg.textContent = warmMessages[Math.floor(Math.random()*warmMessages.length)];
+            document.getElementById('test-page').appendChild(msg);
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === 0) return alert('请选择一个选项');
+            if (currentQuestion < 26) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion++;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+                if (currentQuestion === 26) document.getElementById('next-btn').textContent = '提交';
+                document.getElementById('prev-btn').disabled = false;
+                showRandomMessage();
+            } else {
+                const un = answers.findIndex(a => a===0);
+                if (un !== -1) {
+                    alert(`请先完成第${questions[un].id}题`);
+                    document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                    currentQuestion = un;
+                    document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                    updateProgress();
+                    return;
+                }
+                calculateScores();
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion--;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+                document.getElementById('next-btn').textContent = currentQuestion===26?'提交':'下一题';
+                if (currentQuestion === 0) document.getElementById('prev-btn').disabled = true;
+                showRandomMessage();
+            }
+        }
+
+        function retest() {
+            currentQuestion = 0;
+            answers.fill(0);
+            scoreByDimension.fill(0);
+            currentResultType = null;
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('test-page').style.display = 'none';
+            document.getElementById('start-page').style.display = 'block';
+        }
+
+        function calculateWeights() {
+            return {
+                "灯塔型": scoreByDimension[4]*0.7 + scoreByDimension[6]*0.3,
+                "城堡型": (scoreByDimension[3] + scoreByDimension[5]) / 2,
+                "花园型": (scoreByDimension[1] + scoreByDimension[7]) / 2,
+                "桥梁型": (scoreByDimension[0] + scoreByDimension[2]) / 2,
+                "高塔型": scoreByDimension[8],
+                "图书馆型": (scoreByDimension[2] + scoreByDimension[8]) / 2,
+                "星空型": scoreByDimension[6]*0.7 + scoreByDimension[4]*0.3
+            };
+        }
+
+        function showResult() {
+            document.getElementById('test-page').style.display = 'none';
+            document.getElementById('result-page').style.display = 'block';
+
+            calculateScores();
+            
+            const allEqual = scoreByDimension.every(score => score === scoreByDimension[0]);
+            let resultType;
+
+            if (allEqual) {
+                if (answers[0] === 1) resultType = resultTypes.find(t => t.name === "花园型");
+                else if (answers[0] === 4) resultType = resultTypes.find(t => t.name === "城堡型");
+                else resultType = resultTypes.find(t => t.name === "桥梁型");
+            } else {
+                const weights = calculateWeights();
+                let maxWeight = 0;
+                let maxTypes = [];
+                
+                for (const [type, weight] of Object.entries(weights)) {
+                    if (weight > maxWeight) {
+                        maxWeight = weight;
+                        maxTypes = [type];
+                    } else if (Math.abs(weight - maxWeight) < 0.001) {
+                        maxTypes.push(type);
+                    }
+                }
+                
+                if (maxTypes.length > 1) {
+                    const randomIndex = Math.floor(Math.random() * maxTypes.length);
+                    resultType = resultTypes.find(t => t.name === maxTypes[randomIndex]);
+                } else {
+                    resultType = resultTypes.find(t => t.name === maxTypes[0]);
+                }
+            }
+            
+            currentResultType = resultType;
+
+            const maxScore = Math.max(...scoreByDimension);
+            let secondMaxScore = 0;
+            let secondMaxIndex = -1;
+            scoreByDimension.forEach((score, index) => {
+                if (index !== scoreByDimension.indexOf(maxScore) && score > secondMaxScore) {
+                    secondMaxScore = score;
+                    secondMaxIndex = index;
+                }
+            });
+
+            let secondaryDimensionMessage = "";
+            if (secondMaxIndex !== -1) {
+                const dimensionName = dimensionNames[secondMaxIndex];
+                const messages = [
+                    "你在面对冲突时能够理性应对，为你的防御塔增添了稳定性",
+                    "你能够自然地表达情绪，为你的防御塔增添了温度",
+                    "你愿意信任他人，为你的防御塔打开了一扇窗",
+                    "当感到不安全时，你会退入城堡，暂时收起灯塔的光",
+                    "你对自己有清晰的认知，为你的防御塔奠定了坚实的基础",
+                    "你在信任的人面前会变得柔软、愿意付出",
+                    "你能够适应变化，为你的防御塔增添了灵活性",
+                    "你愿意帮助他人，为你的防御塔增添了温暖",
+                    "你有积极的内在对话，为你的防御塔提供了源源不断的能量"
+                ];
+                secondaryDimensionMessage = `你的${dimensionName}维度得分也很高，${messages[secondMaxIndex]}`;
+            }
+
+            const resultHeader = document.querySelector('.result-header');
+            resultHeader.innerHTML = `
+                <h2 class="result-type">${resultType.icon} ${resultType.title}</h2>
+                <p class="result-description">${resultType.description.replace(/\n/g, '<br><br>')}</p>
+                ${secondaryDimensionMessage ? `<p class="secondary-dimension">${secondaryDimensionMessage}</p>` : ''}
+            `;
+
+            const dimensionScoresContainer = document.getElementById('dimension-scores');
+            dimensionScoresContainer.innerHTML = '';
+            scoreByDimension.forEach((score, index) => {
+                dimensionScoresContainer.innerHTML += `
+                    <div class="dimension-item">
+                        <div class="dimension-name">${dimensionNames[index]}</div>
+                        <div class="dimension-score">${score}/12</div>
+                        <div class="dimension-advice">${dimensionAdvice[index]}</div>
+                    </div>
+                `;
+            });
+
+            const shareSection = document.querySelector('.share-section');
+            const randomInvitation = invitationMessages[Math.floor(Math.random() * invitationMessages.length)];
+            shareSection.innerHTML = `
+                <div class="disclaimer">
+                    <p><strong>重要声明：</strong>本工具是基于心理学理论的自我探索练习，结果仅供娱乐和个人成长参考，不构成专业心理咨询或医疗诊断。你的心理世界独特而丰富，一座塔不能定义完整的你。如果你正在经历困难，请寻求专业心理咨询师的帮助。</p>
+                </div>
+                <div class="invitation">
+                    <p>${randomInvitation}</p>
+                </div>
+                <div class="future-reminder">
+                    <p>防御模式会随着成长而变。三个月后再来测一次，看看你的塔有什么变化——成长就是慢慢调整塔的门窗。</p>
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
+                    <button class="btn btn-share" onclick="generateSharePoster()">生成分享海报</button>
+                    <button class="btn btn-secondary" onclick="retest()">重新测试</button>
+                </div>
+                <div class="privacy-notice">
+                    <p>© 2026 人格防御塔 | <a href="javascript:alert('隐私政策：本测评仅用于个人成长探索，不会收集你的任何个人信息，测评结果仅保存在本地。')">隐私政策</a> | <a href="javascript:alert('用户协议：本测评结果仅供参考，不构成专业心理咨询或诊断建议。')">用户协议</a></p>
+                </div>
+            `;
+
+            drawRadarChart();
+        }
+
+        function drawRadarChart() {
+            const ctx = document.getElementById('radar-chart').getContext('2d');
+            if (window.radarChart) window.radarChart.destroy();
+            window.radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: dimensionNames,
+                    datasets: [{
+                        label: '你的防御塔结构',
+                        data: scoreByDimension,
+                        backgroundColor: 'rgba(148, 163, 184, 0.2)',
+                        borderColor: '#94a3b8',
+                        pointBackgroundColor: '#94a3b8',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#94a3b8',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true, color: 'rgba(148, 163, 184, 0.2)' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            pointLabels: { color: '#334155', font: { size: 12 } },
+                            min: 3,
+                            max: 12,
+                            ticks: { stepSize: 3 }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function generateSharePoster() {
+            if (!currentResultType) {
+                alert("请先完成测评获取结果后再生成海报～");
+                return;
+            }
+            alert("正在生成海报，请稍等...");
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>人格防御塔</h1>
+            <p class="subtitle">探索你的心理防御机制，了解真实的自己</p>
+        </header>
+
+        <div id="start-page" class="card start-card">
+            <h2>开始测评</h2>
+            <p>这是一个关于人格防御机制的测评，包含27道题目。请根据你的真实情况选择最符合的选项。</p>
+            <div class="privacy-notice">
+                <p>开始测评即表示你同意<a href="javascript:alert('隐私政策：本测评仅用于个人成长探索，不会收集你的任何个人信息，测评结果仅保存在本地。')">《隐私政策》</a>和<a href="javascript:alert('用户协议：本测评结果仅供参考，不构成专业心理咨询或诊断建议。')">《用户协议》</a></p>
+            </div>
+            <button class="btn btn-primary btn-start" onclick="startTest()">开始测评</button>
+        </div>
+
+        <div id="test-page" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div id="question-container"></div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()" disabled>上一题</button>
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">下一题</button>
+            </div>
+        </div>
+
+        <div id="result-page" class="card">
+            <div class="result-header">
+                <h2 class="result-type" id="result-type"></h2>
+                <p class="result-description" id="result-description"></p>
+            </div>
+            <div class="radar-chart-container">
+                <canvas id="radar-chart"></canvas>
+            </div>
+            <div class="dimension-scores" id="dimension-scores"></div>
+            <div class="share-section">
+                <button class="btn btn-share" onclick="generateSharePoster()">生成分享海报</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
